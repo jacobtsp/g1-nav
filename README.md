@@ -1,4 +1,4 @@
-# Unitree G1 — Alan Taraması ve Hedefe Navigasyon
+# Unitree G1 — Navigation
 
 ROS 2 Humble / Ubuntu 22.04 için, MuJoCo'da simüle edilen ve **aynı yapılandırmayla
 gerçek G1 üzerinde çalışan** bir haritalama + navigasyon yığını.
