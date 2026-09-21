@@ -1,0 +1,80 @@
+/**:
+  ros__parameters:
+    use_sim_time: true
+
+g1_mujoco_sim:
+  ros__parameters:
+    use_sim_time: true
+
+    # --- Fizik ---
+    timestep: 0.002            # 500 Hz fizik
+    control_decimation: 10     # 50 Hz politika
+    realtime_factor: 1.0       # 1.0 = gerçek zaman; 0.5 = yarı hız (zayıf CPU)
+    headless: false
+
+    # 12 DoF modelde kollar eklemli değildir; ön kol dirsekten ÖNE dönük olarak
+    # MJCF'e gömülüdür (robot öne uzanmış görünür). 90 = kollar aşağı sarkar.
+    # Özgün duruş için 0 verin. Yalnızca görseldir; fizik ve LiDAR etkilenmez.
+    arm_elbow_deg: 90.0
+
+    # --- Çerçeveler ---
+    odom_frame: "odom"
+    base_frame: "base_link"
+    pelvis_frame: "pelvis"
+    lidar_frame: "livox_frame"
+    imu_frame: "imu_link"
+
+    # --- Konular ---
+    lidar_topic: "/livox/lidar"
+    cmd_vel_topic: "/cmd_vel"
+    odom_topic: "/odom"
+
+    # --- MID-360 benzetimi ---
+    # 600 x 32 = 19.200 nokta/kare, 10 Hz -> 192.000 nokta/s
+    # (gerçek MID-360: 200.000 nokta/s). CPU zayıfsa 400 x 24'e düşürün.
+    lidar_rate_hz: 10.0
+    lidar_n_azimuth: 600
+    lidar_n_elevation: 32
+    lidar_range_max: 40.0
+    lidar_range_noise_std: 0.02
+    lidar_non_repetitive: true
+
+    # MID-360 montaj eğimi (derece, pozitif = aşağı).
+    # Stok montaj 2.3°'dir ama sensörün dikey görüş alanı -7°...+52° olduğu için
+    # neredeyse hiç aşağı bakmaz: en alt ışın zemine ancak 7.6 m ötede değer ve
+    # yakındaki alçak engeller (kutular) hiç görülmez, hatta uzaktan görülüp
+    # haritaya işlenenler yaklaşınca ışın izlemeyle SİLİNİR.
+    # 15° ile kör koni ~3.1 m'ye iner.
+    # GERÇEK ROBOT: braketi stok montaja göre ~12.7° daha aşağı eğin.
+    lidar_pitch_deg: 15.0
+
+    # --- Odometri ---
+    state_rate_hz: 50.0
+    # SLAM'in map->odom düzeltmesini görmek için kaymayı açın (ör. 0.01).
+    odom_drift_per_meter: 0.0
+    odom_yaw_drift_per_rad: 0.0
+
+    # --- Boşta duruş ---
+    # motion.pt bir YÜRÜME politikasıdır: komut sıfırken bile yerinde adım atar
+    # ve bu adımlama onun denge mekanizmasıdır (eklemleri sabit açılarda PD ile
+    # tutmayı denediğimizde robot ~1.5 s'de devriliyor).
+    #
+    # Aşağıdaki ayar açıkken, komut kesildiğinde robot duruş pozunda KİNEMATİK
+    # olarak sabitlenir: konum ve yön korunur, yükseklik/eğim/eklemler varsayılan
+    # duruşa getirilir, hızlar sıfırlanır. Yani robot BOŞTAYKEN FİZİKSEL OLARAK
+    # SİMÜLE EDİLMEZ. Haritalama ve navigasyon için istenen davranış budur.
+    #
+    # Yürüyüş dinamiği üzerinde çalışıyorsanız false yapın.
+    # Gerçek robotta bu ayarın karşılığı yoktur: G1'in loco servisi Move(0,0,0)
+    # aldığında kendi denge kontrolcüsüyle gerçekten durur.
+    stand_still_when_idle: true
+    stand_deadband: 0.03      # bu eşiğin altındaki komut "durma" sayılır
+    stand_delay: 0.4          # komut kesildikten kaç sn sonra sabitlensin
+    stand_blend_time: 0.6     # geçiş süresi; kısaltmak sarsıntılı görünür
+
+    # --- Güvenlik ---
+    cmd_vel_timeout: 0.5
+    fall_height_threshold: 0.45
+    auto_reset_on_fall: true
+
+    publish_clock: true

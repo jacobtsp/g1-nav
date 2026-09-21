@@ -1,0 +1,42 @@
+<mujoco model="g1_nav_warehouse_dynamic">
+  <!--
+    warehouse.xml + hareketli engeller (yürüyen insan benzeri silindirler).
+
+    Kullanım:
+      ros2 launch g1_navigation g1_sim_nav.launch.py world:=warehouse_dynamic.xml
+
+    Hareketli engeller MuJoCo'da "mocap" gövdesidir: fizik onları itemez,
+    konumlarını simülasyon düğümü her adımda yazar (bkz. movers.py + movers.yaml).
+    Yine de robotla ÇARPIŞIRLAR -- yani kaçınamazsanız robot devrilir.
+
+    Geomlar group="2"'dedir, böylece LiDAR onları görür.
+    Boyutlar bir insana yakındır: yarıçap 0.25 m, toplam yükseklik ~1.7 m.
+    Bu yükseklik pointcloud_to_laserscan bandının (0.15-1.30 m) tam içindedir,
+    yani kör koniye girmezler ve 2D taramada net görünürler.
+  -->
+
+  <include file="warehouse.xml"/>
+
+  <asset>
+    <material name="walker_mat" rgba="0.85 0.35 0.30 1"/>
+    <material name="walker2_mat" rgba="0.30 0.70 0.85 1"/>
+  </asset>
+
+  <worldbody>
+    <!-- 1. yürüyen engel: sol odada kuzey-güney gidip gelir -->
+    <body name="walker_1" mocap="true" pos="-2.0 0.0 0.85">
+      <geom name="walker_1_body" type="cylinder" size="0.25 0.60" pos="0 0 0.0"
+            material="walker_mat" group="2"/>
+      <geom name="walker_1_head" type="sphere" size="0.13" pos="0 0 0.72"
+            material="walker_mat" group="2"/>
+    </body>
+
+    <!-- 2. yürüyen engel: kapı boşluğunun çevresinde dolaşır -->
+    <body name="walker_2" mocap="true" pos="2.5 -1.0 0.85">
+      <geom name="walker_2_body" type="cylinder" size="0.25 0.60" pos="0 0 0.0"
+            material="walker2_mat" group="2"/>
+      <geom name="walker_2_head" type="sphere" size="0.13" pos="0 0 0.72"
+            material="walker2_mat" group="2"/>
+    </body>
+  </worldbody>
+</mujoco>

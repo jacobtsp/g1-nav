@@ -1,0 +1,45 @@
+pointcloud_to_laserscan:
+  ros__parameters:
+    use_sim_time: true
+
+    # MID-360 bulutu base_link'e dönüştürülür; base_link zemin izdüşümü olduğu
+    # için min_height/max_height doğrudan "yerden yükseklik" anlamına gelir.
+    target_frame: "base_link"
+    transform_tolerance: 0.05
+
+    # Zemin yansımalarını ve tavan/üst gövde noktalarını ele.
+    # G1 yaklaşık 1.32 m boyundadır; 0.15 - 1.30 m bandı navigasyon için uygundur.
+    min_height: 0.15
+    max_height: 1.30
+
+    angle_min: -3.14159265   # -180 derece
+    angle_max: 3.14159265    # +180 derece
+
+    # ÖNEMLİ: huzme çözünürlüğü sensörün azimut çözünürlüğünden İNCE olmamalı.
+    # Simülasyonda kare başına 600 azimut örneği var (= 0.6 derece). Daha ince
+    # bir angle_increment verilirse huzmelerin bir kısmı her karede boş kalır ve
+    # aşağıdaki use_inf davranışıyla birleşince gerçek engelleri siler.
+    # 0.6 derece = 0.010472 rad -> 600 huzme.
+    angle_increment: 0.010472
+    scan_time: 0.1           # 10 Hz
+    range_min: 0.25          # robotun kendi gövdesini ele
+    range_max: 30.0
+
+    # use_inf KESİNLİKLE false OLMALI.
+    #
+    # MID-360'ın dikey görüş alanı -7...+52 derecedir, yani çoğunlukla YUKARI
+    # bakar. Bu yüzden birçok azimut yönünde 0.15-1.30 m bandında hiç dönüş
+    # olmaz (ışınlar duvarın üstünden boşluğa gider). use_inf true olduğunda bu
+    # huzmeler "sonsuz menzil = bu yönde hiçbir şey yok" diye yorumlanır ve ışın
+    # izleme gerçek engelleri -- dış duvarlar dahil -- haritadan SİLER.
+    #
+    # Ölçüm (200 s'lik tur, ışın temizlemeli doluluk ızgarası):
+    #   use_inf: true  -> 246 engel hücresi, duvarlar silinmiş
+    #   use_inf: false -> 2961 engel hücresi, kat planı eksiksiz
+    #
+    # false iken dönüşsüz huzmeler range_max + inf_epsilon değerini alır ve
+    # tüketiciler bunu geçersiz sayıp temizleme yapmaz. Boş alan temizliği
+    # gerçek dönüşü olan huzmelerle zaten doğru şekilde yapılır.
+    use_inf: false
+    inf_epsilon: 1.0
+    concurrency_level: 2

@@ -1,0 +1,91 @@
+<mujoco model="g1_nav_warehouse">
+  <!--
+    Taranacak ortam: yaklaşık 14 m x 10 m'lik, iç bölmeleri ve kapı boşlukları
+    olan bir depo/ofis katı.
+
+    ÖNEMLİ: LiDAR ışınları YALNIZCA group="2" olan geomlara çarpar. Ortama yeni
+    bir engel eklerken group="2" vermeyi unutmayın; aksi hâlde sensör onu
+    görmez. Robotun kendi geomları group 0/1'de olduğu için kendini görmez.
+
+    Robot (0, 0) noktasında başlar; burası soldaki büyük odanın ortasıdır.
+  -->
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.28 0.34 0.42" rgb2="0.06 0.08 0.11"
+             width="512" height="512"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.22 0.24 0.27" rgb2="0.16 0.18 0.21" markrgb="0.45 0.47 0.5"
+             width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true"
+              texrepeat="6 6" reflectance="0.05"/>
+    <material name="wall_mat" rgba="0.72 0.73 0.76 1"/>
+    <material name="pillar_mat" rgba="0.55 0.57 0.62 1"/>
+    <material name="crate_mat" rgba="0.62 0.45 0.25 1"/>
+    <material name="shelf_mat" rgba="0.35 0.42 0.52 1"/>
+  </asset>
+
+  <visual>
+    <headlight diffuse="0.55 0.55 0.55" ambient="0.25 0.25 0.25" specular="0.15 0.15 0.15"/>
+    <rgba haze="0.12 0.14 0.18 1"/>
+    <global azimuth="130" elevation="-25"/>
+    <map znear="0.02" zfar="80"/>
+  </visual>
+
+  <worldbody>
+    <light pos="0 0 6" dir="0 0 -1" directional="true" diffuse="0.5 0.5 0.5"/>
+    <light pos="5 3 4" dir="-0.4 -0.3 -1" diffuse="0.3 0.3 0.3"/>
+
+    <!-- Zemin: LiDAR zemini görür; zemin yansımaları ROS tarafında
+         pointcloud_to_laserscan'in min_height filtresiyle elenir. -->
+    <geom name="floor" type="plane" size="0 0 0.05" material="groundplane" group="2"
+          friction="1.0 0.005 0.0001"/>
+
+    <!-- ================= Dış duvarlar ================= -->
+    <geom name="wall_south" type="box" size="7.05 0.05 1.25" pos="1 -5 1.25"
+          material="wall_mat" group="2"/>
+    <geom name="wall_north" type="box" size="7.05 0.05 1.25" pos="1 5 1.25"
+          material="wall_mat" group="2"/>
+    <geom name="wall_west"  type="box" size="0.05 5.0 1.25" pos="-6 0 1.25"
+          material="wall_mat" group="2"/>
+    <geom name="wall_east"  type="box" size="0.05 5.0 1.25" pos="8 0 1.25"
+          material="wall_mat" group="2"/>
+
+    <!-- ========== İç bölme 1: x = 1.0, y = -1..1 arası kapı ========== -->
+    <geom name="part1_a" type="box" size="0.05 2.0 1.25" pos="1 -3 1.25"
+          material="wall_mat" group="2"/>
+    <geom name="part1_b" type="box" size="0.05 2.0 1.25" pos="1 3 1.25"
+          material="wall_mat" group="2"/>
+
+    <!-- ========== İç bölme 2: y = 1.5, x = 1..5 ========== -->
+    <geom name="part2" type="box" size="2.0 0.05 1.25" pos="3 1.5 1.25"
+          material="wall_mat" group="2"/>
+
+    <!-- ========== İç bölme 3: x = 5.0, y = -5..-2 arası (kapı y=-2..0) ====== -->
+    <geom name="part3" type="box" size="0.05 1.5 1.25" pos="5 -3.5 1.25"
+          material="wall_mat" group="2"/>
+
+    <!-- ================= Kolonlar ================= -->
+    <geom name="pillar_1" type="cylinder" size="0.2 1.25" pos="-3  2.0 1.25"
+          material="pillar_mat" group="2"/>
+    <geom name="pillar_2" type="cylinder" size="0.2 1.25" pos="-3 -2.0 1.25"
+          material="pillar_mat" group="2"/>
+    <geom name="pillar_3" type="cylinder" size="0.2 1.25" pos="5.5 2.8 1.25"
+          material="pillar_mat" group="2"/>
+
+    <!-- ================= Engeller / kasalar ================= -->
+    <geom name="crate_1" type="box" size="0.40 0.40 0.35" pos="-1.5  3.5 0.35"
+          material="crate_mat" group="2"/>
+    <geom name="crate_2" type="box" size="0.50 0.50 0.50" pos=" 3.6 -3.2 0.50"
+          material="crate_mat" group="2"/>
+    <geom name="crate_3" type="box" size="0.30 0.80 0.60" pos=" 6.8 -1.5 0.60"
+          material="crate_mat" group="2"/>
+    <geom name="crate_4" type="box" size="0.60 0.30 0.45" pos="-4.2  0.5 0.45"
+          material="crate_mat" group="2"/>
+
+    <!-- Raflar: 2D haritada uzun düz engeller olarak görünür -->
+    <geom name="shelf_1" type="box" size="1.60 0.25 0.90" pos="-2.0 -4.0 0.90"
+          material="shelf_mat" group="2"/>
+    <geom name="shelf_2" type="box" size="0.25 1.20 0.90" pos=" 7.2  2.5 0.90"
+          material="shelf_mat" group="2"/>
+  </worldbody>
+</mujoco>

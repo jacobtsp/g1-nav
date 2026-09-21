@@ -1,0 +1,35 @@
+g1_real_bridge:
+  ros__parameters:
+    use_sim_time: false
+
+    # unitree_sdk2 DDS'in kullanacağı ağ arayüzü (G1'e bağlı olan).
+    # ip a ile bulun; genellikle eth0 / enpXsY.
+    network_interface: "eth0"
+
+    # --- Çerçeveler (simülasyonla birebir aynı) ---
+    odom_frame: "odom"
+    base_frame: "base_link"
+    pelvis_frame: "pelvis"
+    imu_frame: "imu_link"
+
+    cmd_vel_topic: "/cmd_vel"
+    odom_topic: "/odom"
+
+    publish_rate_hz: 50.0
+
+    # --- GÜVENLİK: ilk denemelerde bu değerleri düşük tutun ---
+    max_vx: 0.40         # m/s ileri
+    min_vx: -0.20        # m/s geri
+    max_vy: 0.20         # m/s yanal
+    max_wz: 0.50         # rad/s dönüş
+    cmd_vel_timeout: 0.4 # bu süre komut gelmezse robot durur
+
+    # Düğüm açılışında LocoClient ile robotu "main operation" moduna alsın mı?
+    # false ise robotu kumandayla kendiniz hazır hâle getirmelisiniz (önerilir).
+    auto_start_loco: false
+
+    # Odometri kaynağı:
+    #   "sportmode" -> SportModeState_ konusu (robotun kendi kestirimi)
+    #   "external"  -> odometriyi başka bir düğüm yayınlar (ör. FAST-LIO);
+    #                  bu düğüm yalnızca /cmd_vel köprüsü olarak çalışır.
+    odom_source: "sportmode"

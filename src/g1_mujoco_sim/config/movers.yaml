@@ -1,0 +1,45 @@
+# Hareketli engeller (yürüyen insan benzeri).
+#
+# Yalnızca world:=warehouse_dynamic.xml ile çalışır; gövde adları o dosyadaki
+# mocap gövdeleriyle eşleşmelidir.
+#
+#   body         : MJCF'teki mocap gövdesinin adı
+#   mode         : patrol (gidip gel) | loop (halka)
+#   speed        : m/s -- insan yürüyüşü ~1.2; Nav2'ye tepki payı bırakmak için
+#                  0.3-0.5 arası önerilir
+#   pause        : her ara noktada bekleme süresi (s)
+#   yield_radius : robot bu yarıçapın içine girerse engel DURUR (m).
+#                  Gerçek bir insan gibi davranır: kaçınmayı test edersiniz ama
+#                  kaçınma yetişmezse robot devrilmez. 0 = kapalı (sert test).
+#   waypoints    : [x, y] listesi (harita/dünya koordinatları)
+#
+# Ortam sınırları: x ∈ [-6, 8], y ∈ [-5, 5].
+# Bölme duvarları: x=1 (kapı y ∈ [-1, 1]), y=1.5 (x ∈ [1, 5]), x=5 (y ∈ [-5,-2]).
+
+movers:
+  # Sol büyük odanın etrafında geniş bir halka çizer.
+  # Rota kolonlardan, kasalardan ve raftan uzak geçecek şekilde seçildi.
+  # Robot (0, 0) çevresinde çalışırken düzenli olarak yolunu keser.
+  - body: walker_1
+    mode: loop
+    speed: 0.35          # yavaş yürüyüş
+    pause: 2.0           # köşelerde bekler
+    yield_radius: 1.0    # robota 1 m'den yakınsa durur
+    waypoints:
+      - [-0.8,  2.6]
+      - [-0.8, -3.0]
+      - [-5.3, -3.0]
+      - [-5.3,  2.6]
+
+# İkinci engeli denemek isterseniz aşağıyı açın (kapı boşluğunda dolaşır):
+#
+#  - body: walker_2
+#    mode: loop
+#    speed: 0.30
+#    pause: 1.5
+#    yield_radius: 1.0
+#    waypoints:
+#      - [ 2.5, -1.0]
+#      - [ 0.0,  0.0]
+#      - [ 2.5,  0.8]
+#      - [ 3.5, -1.0]

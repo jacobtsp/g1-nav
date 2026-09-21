@@ -1,0 +1,19 @@
+# colcon derleme çıktıları
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editör
+.vscode/
+.idea/
+*.swp
+
+# Üretilen sahne dosyaları ve geçici çıktılar
+*.tar.gz
+onizleme*.png

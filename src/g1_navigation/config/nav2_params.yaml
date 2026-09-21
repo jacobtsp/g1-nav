@@ -1,0 +1,451 @@
+# Nav2 (ROS 2 Humble) parametreleri -- Unitree G1 humanoid.
+#
+# Hız sınırları, RL yürüme politikasının güvenli çalıştığı aralığa göre
+# belirlenmiştir (bkz. g1_mujoco_sim/policy.py -> BaseController.cmd_limits).
+# Bu sınırları büyütürseniz politika kararsızlaşır ve robot düşer.
+
+# AMCL -- map_saver_cli ile kaydedilen .pgm/.yaml haritasında konumlanma.
+# (slam_mode:=amcl ile kullanılır. slam_toolbox'ın localization modu ise kendi
+#  .posegraph dosyasını ister; ikisi farklı formatlardır.)
+amcl:
+  ros__parameters:
+    use_sim_time: true
+    base_frame_id: "base_link"
+    odom_frame_id: "odom"
+    global_frame_id: "map"
+    scan_topic: scan
+
+    # Hareket modeli gürültüsü.
+    #
+    # SİMÜLASYONDA odometri yer gerçeğidir (g1_sim.yaml -> odom_drift_per_meter
+    # varsayılan 0). Yüksek alfa vermek parçacıkları gereksiz yere yayar ve
+    # AMCL'in yanlış bir poza kilitlenmesine yol açabilir; bu yüzden düşük.
+    #
+    # GERÇEK ROBOTTA bu değerleri yükseltin (0.2-0.4), çünkü G1'in kendi
+    # kestirimi kayar. Simülasyonda gerçekçi kayma denemek isterseniz
+    # g1_sim.yaml içinde odom_drift_per_meter: 0.01 yapıp buradaki alfaları
+    # da birlikte yükseltin.
+    alpha1: 0.10   # dönüşten kaynaklanan dönüş gürültüsü
+    alpha2: 0.10   # ötelemeden kaynaklanan dönüş gürültüsü
+    alpha3: 0.10   # ötelemeden kaynaklanan öteleme gürültüsü
+    alpha4: 0.10   # dönüşten kaynaklanan öteleme gürültüsü
+    alpha5: 0.10
+
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"
+    laser_model_type: "likelihood_field"
+    max_beams: 120
+    min_particles: 500
+    max_particles: 3000
+    update_min_a: 0.20
+    update_min_d: 0.20
+    resample_interval: 1
+    transform_tolerance: 0.5
+    laser_likelihood_max_dist: 2.0
+    laser_max_range: 25.0
+    laser_min_range: 0.3
+    sigma_hit: 0.2
+    z_hit: 0.5
+    z_max: 0.05
+    z_rand: 0.5
+    z_short: 0.05
+    lambda_short: 0.1
+    pf_err: 0.05
+    pf_z: 0.99
+    recovery_alpha_fast: 0.0
+    recovery_alpha_slow: 0.0
+    save_pose_rate: 0.5
+    tf_broadcast: true
+    do_beamskip: false
+
+    # Robot simülasyonda her zaman orijinde başladığı için başlangıç pozunu
+    # otomatik veriyoruz; gerçek robotta veya farklı başlangıçta RViz'deki
+    # "2D Pose Estimate" aracıyla elle verin.
+    set_initial_pose: true
+    initial_pose:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+      yaw: 0.0
+
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: base_link
+    odom_topic: /odom
+    bt_loop_duration: 10
+    default_server_timeout: 20
+    plugin_lib_names:
+      - nav2_compute_path_to_pose_action_bt_node
+      - nav2_compute_path_through_poses_action_bt_node
+      - nav2_smooth_path_action_bt_node
+      - nav2_follow_path_action_bt_node
+      - nav2_spin_action_bt_node
+      - nav2_wait_action_bt_node
+      - nav2_assisted_teleop_action_bt_node
+      - nav2_back_up_action_bt_node
+      - nav2_drive_on_heading_bt_node
+      - nav2_clear_costmap_service_bt_node
+      - nav2_is_stuck_condition_bt_node
+      - nav2_goal_reached_condition_bt_node
+      - nav2_goal_updated_condition_bt_node
+      - nav2_globally_updated_goal_condition_bt_node
+      - nav2_is_path_valid_condition_bt_node
+      - nav2_initial_pose_received_condition_bt_node
+      - nav2_reinitialize_global_localization_service_bt_node
+      - nav2_rate_controller_bt_node
+      - nav2_distance_controller_bt_node
+      - nav2_speed_controller_bt_node
+      - nav2_truncate_path_action_bt_node
+      - nav2_truncate_path_local_action_bt_node
+      - nav2_goal_updater_node_bt_node
+      - nav2_recovery_node_bt_node
+      - nav2_pipeline_sequence_bt_node
+      - nav2_round_robin_node_bt_node
+      - nav2_transform_available_condition_bt_node
+      - nav2_time_expired_condition_bt_node
+      - nav2_path_expiring_timer_condition
+      - nav2_distance_traveled_condition_bt_node
+      - nav2_single_trigger_bt_node
+      - nav2_goal_updated_controller_bt_node
+      - nav2_is_battery_low_condition_bt_node
+      - nav2_navigate_through_poses_action_bt_node
+      - nav2_navigate_to_pose_action_bt_node
+      - nav2_remove_passed_goals_action_bt_node
+      - nav2_planner_selector_bt_node
+      - nav2_controller_selector_bt_node
+      - nav2_goal_checker_selector_bt_node
+      - nav2_controller_cancel_bt_node
+      - nav2_path_longer_on_approach_bt_node
+      - nav2_wait_cancel_bt_node
+      - nav2_spin_cancel_bt_node
+      - nav2_back_up_cancel_bt_node
+      - nav2_assisted_teleop_cancel_bt_node
+      - nav2_drive_on_heading_cancel_bt_node
+
+bt_navigator_navigate_through_poses_rclcpp_node:
+  ros__parameters:
+    use_sim_time: true
+
+bt_navigator_navigate_to_pose_rclcpp_node:
+  ros__parameters:
+    use_sim_time: true
+
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    controller_frequency: 20.0
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.001
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.5
+    progress_checker_plugin: "progress_checker"
+    goal_checker_plugins: ["general_goal_checker"]
+    controller_plugins: ["FollowPath"]
+
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      # Humanoid yürüyüşü tekerlekli robottan yavaştır; tolerans geniş tutuldu.
+      required_movement_radius: 0.4
+      movement_time_allowance: 20.0
+
+    general_goal_checker:
+      stateful: true
+      plugin: "nav2_controller::SimpleGoalChecker"
+      xy_goal_tolerance: 0.20
+      yaw_goal_tolerance: 0.20
+
+    # ------------------------------------------------------------------
+    # Regulated Pure Pursuit -- "önce dön, sonra ileri yürü"
+    #
+    # NEDEN DWB DEĞİL: DWB holonomik örnekleme yapar (vx negatif, vy açık), bu
+    # yüzden hedef arkadaysa geri geri veya yan yan gitmeyi seçebiliyordu.
+    # Humanoid bir robotta bu hem tuhaf görünür hem de LiDAR'ın kör konisi
+    # önde olduğu için tehlikelidir: robot görmediği yöne yürür.
+    #
+    # RPP yol yönüyle arasındaki açı rotate_to_heading_min_angle'ı aşarsa
+    # OLDUĞU YERDE DÖNER, sonra ileri yürür. Geri gitme yoktur.
+    # (Geri yürüme yalnızca "backup" kurtarma davranışında kalır; o da sıkışma
+    #  durumunda devreye giren bir güvenlik mekanizmasıdır.)
+    # ------------------------------------------------------------------
+    FollowPath:
+      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+
+      # --- Hız (RL politikasının güvenli aralığı) ---
+      desired_linear_vel: 0.45
+      rotate_to_heading_angular_vel: 0.60
+      max_angular_accel: 2.0
+
+      # --- Yerinde dönüş ---
+      use_rotate_to_heading: true
+      # Yol yönüyle arasındaki açı bunu aşarsa önce yerinde döner.
+      # 0.50 rad ~ 29 derece. Küçültürsen robot yönüne daha sadık kalır ama
+      # daha sık durup döner; büyütürsen viraja girerken kavis çizer.
+      rotate_to_heading_min_angle: 0.50
+      allow_reversing: false
+
+      # --- Takip mesafesi ---
+      lookahead_dist: 0.50
+      min_lookahead_dist: 0.30
+      max_lookahead_dist: 0.90
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: true
+      use_interpolation: true
+
+      # --- Hız düzenleme (virajda ve engel yakınında yavaşla) ---
+      use_regulated_linear_velocity_scaling: true
+      use_cost_regulated_linear_velocity_scaling: true
+      regulated_linear_scaling_min_radius: 0.90
+      regulated_linear_scaling_min_speed: 0.15
+      inflation_cost_scaling_factor: 3.0
+      cost_scaling_dist: 0.5
+      cost_scaling_gain: 1.0
+
+      # --- Hedefe yaklaşma ---
+      min_approach_linear_velocity: 0.05
+      approach_velocity_scaling_dist: 0.6
+
+      # --- Çarpışma kontrolü ---
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 1.2
+
+      transform_tolerance: 0.2
+      max_robot_pose_search_dist: 10.0
+
+    # DWB ayarları referans olarak bırakıldı. Geri dönmek isterseniz yukarıdaki
+    # FollowPath bloğunu silip bunun adını FollowPath yapın.
+    FollowPath_dwb_yedek:
+      plugin: "dwb_core::DWBLocalPlanner"
+      debug_trajectory_details: true
+
+      # --- Hız sınırları (RL politikasının eğitildiği aralık) ---
+      min_vel_x: -0.20
+      max_vel_x: 0.50
+      min_vel_y: -0.25
+      max_vel_y: 0.25
+      max_vel_theta: 0.70
+      min_speed_xy: 0.0
+      max_speed_xy: 0.55
+      min_speed_theta: 0.0
+
+      acc_lim_x: 1.0
+      acc_lim_y: 0.6
+      acc_lim_theta: 2.0
+      decel_lim_x: -1.0
+      decel_lim_y: -0.6
+      decel_lim_theta: -2.0
+
+      vx_samples: 20
+      vy_samples: 7
+      vtheta_samples: 20
+
+      sim_time: 1.7
+      linear_granularity: 0.05
+      angular_granularity: 0.025
+      transform_tolerance: 0.3
+      xy_goal_tolerance: 0.20
+      trans_stopped_velocity: 0.05
+      short_circuit_trajectory_evaluation: true
+      stateful: true
+
+      critics:
+        - RotateToGoal
+        - Oscillation
+        - BaseObstacle
+        - GoalAlign
+        - PathAlign
+        - PathDist
+        - GoalDist
+      BaseObstacle.scale: 0.02
+      PathAlign.scale: 32.0
+      PathAlign.forward_point_distance: 0.20
+      GoalAlign.scale: 24.0
+      GoalAlign.forward_point_distance: 0.20
+      PathDist.scale: 32.0
+      GoalDist.scale: 24.0
+      RotateToGoal.scale: 32.0
+      RotateToGoal.slowing_factor: 5.0
+      RotateToGoal.lookahead_time: -1.0
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame: odom
+      robot_base_frame: base_link
+      rolling_window: true
+      width: 6
+      height: 6
+      resolution: 0.05
+      # G1 omuz genişliği ~0.45 m -> yarıçap 0.30 m, güvenlik payıyla 0.35 m
+      robot_radius: 0.35
+      plugins: ["voxel_layer", "inflation_layer"]
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.65
+
+      # Yerel maliyet haritası 3B nokta bulutunu doğrudan kullanır:
+      # masa, raf gibi zemin üstü engeller 2D taramada görünmese de yakalanır.
+      voxel_layer:
+        plugin: "nav2_costmap_2d::VoxelLayer"
+        enabled: true
+        publish_voxel_map: true
+        origin_z: 0.0
+        z_resolution: 0.10
+        z_voxels: 14
+        max_obstacle_height: 1.40
+        mark_threshold: 1
+        combination_method: 1
+        observation_sources: mid360
+        mid360:
+          topic: /livox/lidar
+          sensor_frame: livox_frame
+          data_type: "PointCloud2"
+          max_obstacle_height: 1.35
+          min_obstacle_height: 0.15
+          obstacle_max_range: 12.0
+          obstacle_min_range: 0.30
+          raytrace_max_range: 15.0
+          raytrace_min_range: 0.30
+          marking: true
+          clearing: true
+          expected_update_rate: 0.5
+      static_layer:
+        map_subscribe_transient_local: true
+      always_send_full_costmap: true
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 1.0
+      publish_frequency: 1.0
+      global_frame: map
+      robot_base_frame: base_link
+      robot_radius: 0.35
+      resolution: 0.05
+      track_unknown_space: true
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          sensor_frame: base_link
+          data_type: "LaserScan"
+          max_obstacle_height: 1.35
+          min_obstacle_height: 0.0
+          obstacle_max_range: 20.0
+          obstacle_min_range: 0.30
+          raytrace_max_range: 25.0
+          raytrace_min_range: 0.30
+          marking: true
+          clearing: true
+          # inf_is_valid false olmalı: pointcloud_to_laserscan'de use_inf de
+          # false. İkisi birlikte true olursa dönüşsüz huzmeler sonsuz menzil
+          # sayılır ve gerçek engelleri maliyet haritasından siler.
+          # (Bkz. pointcloud_to_laserscan.yaml içindeki ayrıntılı açıklama.)
+          inf_is_valid: false
+          expected_update_rate: 0.5
+
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: true
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.65
+      always_send_full_costmap: true
+
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    expected_planner_frequency: 1.0
+    planner_plugins: ["GridBased"]
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.30
+      use_astar: true
+      allow_unknown: true
+
+smoother_server:
+  ros__parameters:
+    use_sim_time: true
+    smoother_plugins: ["simple_smoother"]
+    simple_smoother:
+      plugin: "nav2_smoother::SimpleSmoother"
+      tolerance: 1.0e-10
+      max_its: 1000
+      do_refinement: true
+
+behavior_server:
+  ros__parameters:
+    use_sim_time: true
+    costmap_topic: local_costmap/costmap_raw
+    footprint_topic: local_costmap/published_footprint
+    cycle_frequency: 10.0
+    behavior_plugins: ["spin", "backup", "drive_on_heading", "assisted_teleop", "wait"]
+    spin:
+      plugin: "nav2_behaviors/Spin"
+    backup:
+      plugin: "nav2_behaviors/BackUp"
+    drive_on_heading:
+      plugin: "nav2_behaviors/DriveOnHeading"
+    wait:
+      plugin: "nav2_behaviors/Wait"
+    assisted_teleop:
+      plugin: "nav2_behaviors/AssistedTeleop"
+    global_frame: odom
+    robot_base_frame: base_link
+    transform_tolerance: 0.2
+    simulate_ahead_time: 2.0
+    # Humanoid dönüş hızları
+    max_rotational_vel: 0.6
+    min_rotational_vel: 0.2
+    rotational_acc_lim: 2.0
+
+waypoint_follower:
+  ros__parameters:
+    use_sim_time: true
+    loop_rate: 20
+    stop_on_failure: false
+    waypoint_task_executor_plugin: "wait_at_waypoint"
+    wait_at_waypoint:
+      plugin: "nav2_waypoint_follower::WaitAtWaypoint"
+      enabled: true
+      waypoint_pause_duration: 500
+
+velocity_smoother:
+  ros__parameters:
+    use_sim_time: true
+    smoothing_frequency: 20.0
+    scale_velocities: false
+    feedback: "OPEN_LOOP"
+    max_velocity: [0.50, 0.25, 0.70]
+    min_velocity: [-0.20, -0.25, -0.70]
+    max_accel: [1.0, 0.6, 2.0]
+    max_decel: [-1.0, -0.6, -2.0]
+    odom_topic: "/odom"
+    odom_duration: 0.1
+    deadband_velocity: [0.0, 0.0, 0.0]
+    velocity_timeout: 1.0
+
+map_server:
+  ros__parameters:
+    use_sim_time: true
+    yaml_filename: ""
+
+map_saver:
+  ros__parameters:
+    use_sim_time: true
+    save_map_timeout: 5.0
+    free_thresh_default: 0.25
+    occupied_thresh_default: 0.65
+    map_subscribe_transient_local: true
